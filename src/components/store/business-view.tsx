@@ -46,7 +46,7 @@ export function BusinessView({ business, onBack }: Props) {
         </Button>
         <div className="absolute bottom-4 left-4 right-4 text-white">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="bg-amber-500 text-white hover:bg-amber-500">
+            <Badge className="bg-teal-600 text-white hover:bg-teal-600">
               <CategoryIcon icon={business.category.icon} className="mr-1 h-3 w-3" />
               {pick(lang, business.category.name, business.category.nameEn)}
             </Badge>
@@ -163,7 +163,7 @@ export function BusinessView({ business, onBack }: Props) {
           <section className="mt-8">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-lg font-bold sm:text-xl">
-                <MapPin className="h-5 w-5 text-amber-600" /> {t('mapTitle')}
+                <MapPin className="h-5 w-5 text-emerald-600" /> {t('mapTitle')}
               </h2>
             </div>
             <MapPreview
