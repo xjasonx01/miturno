@@ -37,7 +37,7 @@ export function HomeView({ data, onOpenBusiness, onExplore }: Props) {
   return (
     <div className="flex flex-col">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-amber-500 via-orange-500 to-red-500 px-4 py-14 text-white sm:py-20">
+      <section className="bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 px-4 py-14 text-white sm:py-20">
         <div className="mx-auto max-w-6xl text-center">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
             {data.settings.siteName || 'MiTurno'}
@@ -80,9 +80,9 @@ export function HomeView({ data, onOpenBusiness, onExplore }: Props) {
               key={c.id}
               type="button"
               onClick={() => onExplore({ categorySlug: c.slug })}
-              className="flex shrink-0 items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:border-amber-500 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="flex shrink-0 items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:border-emerald-500 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <CategoryIcon icon={c.icon} className="h-4 w-4 text-amber-600" />
+              <CategoryIcon icon={c.icon} className="h-4 w-4 text-emerald-600" />
               {pick(lang, c.name, c.nameEn)}
             </button>
           ))}
@@ -98,9 +98,9 @@ export function HomeView({ data, onOpenBusiness, onExplore }: Props) {
               key={p.id}
               type="button"
               onClick={() => onExplore({ provinceSlug: p.slug })}
-              className="flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:border-amber-500 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:border-emerald-500 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <MapPin className="h-4 w-4 text-amber-600" />
+              <MapPin className="h-4 w-4 text-emerald-600" />
               {pick(lang, p.name, p.nameEn)}
             </button>
           ))}
@@ -146,16 +146,16 @@ function PublishCta() {
   const { t } = useLang()
   return (
     <section className="border-t bg-muted/40 px-4 py-10">
-      <Card className="mx-auto max-w-2xl border-amber-200 dark:border-amber-900/60">
+      <Card className="mx-auto max-w-2xl border-emerald-200 dark:border-emerald-900/60">
         <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/60">
-            <Store className="h-6 w-6 text-amber-600" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/60">
+            <Store className="h-6 w-6 text-emerald-600" />
           </div>
           <div>
             <h2 className="text-lg font-bold">{t('joinHeroTag')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('joinFormText')}</p>
           </div>
-          <Button className="bg-amber-600 hover:bg-amber-700" onClick={() => navigate({ view: 'join' })}>
+          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => navigate({ view: 'join' })}>
             <Store className="mr-2 h-4 w-4" /> {t('publishCta')}
           </Button>
         </CardContent>

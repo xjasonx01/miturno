@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Home, Loader2, MessageCircle, PlusCircle, Search, Send, Store } from 'lucide-react'
+import { Home, Loader2, MessageCircle, PlusCircle, Search, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LangProvider, useLang } from '@/lib/lang-context'
@@ -13,6 +13,7 @@ import { JoinView } from '@/components/store/join-view'
 import { OwnerView } from '@/components/store/owner-view'
 import { DevView } from '@/components/store/dev-view'
 import { WelcomeCarousel } from '@/components/store/welcome-carousel'
+import { MiTurnoLogo } from '@/components/store/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { type PublicData } from '@/components/store/types'
 
@@ -82,9 +83,9 @@ function AppShell() {
             onClick={() => navigate({ view: 'home' })}
             aria-label={siteName}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white">
-              <Store className="h-4.5 w-4.5" />
-            </span>
+            {/* Sello propio de MiTurno dentro de la aplicación: el logo
+                acompaña al nombre en la cabecera (no solo en el favicon). */}
+            <MiTurnoLogo className="h-8 w-8 shrink-0 rounded-lg shadow-sm" />
             {/* En pantallas muy estrechas el nombre se trunca en vez de
                 desbordar la cabecera hacia la derecha */}
             <span className="truncate text-base sm:text-lg">{siteName}</span>
@@ -108,7 +109,7 @@ function AppShell() {
             <Button
               variant="outline"
               size="sm"
-              className="border-amber-600 text-amber-700 hover:bg-amber-50 hover:text-amber-800 dark:text-amber-400 dark:hover:bg-amber-950/40 dark:hover:text-amber-300"
+              className="border-emerald-600 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
               onClick={() => navigate({ view: 'join' })}
             >
               <PlusCircle className="h-4 w-4 sm:mr-1.5" />
@@ -135,7 +136,7 @@ function AppShell() {
                 ))}
               </div>
               <div className="flex items-center justify-center">
-                <Loader2 className="h-6 w-6 animate-spin text-amber-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-emerald-600" />
               </div>
             </div>
           ) : route.view === 'home' ? (
@@ -208,7 +209,7 @@ function AppShell() {
               </div>
               <button
                 type="button"
-                className="mt-2 font-medium text-amber-600 hover:text-amber-700 hover:underline dark:text-amber-400 dark:hover:text-amber-300"
+                className="mt-2 font-medium text-emerald-600 hover:text-emerald-700 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
                 onClick={() => navigate({ view: 'join' })}
               >
                 {t('publishCta')}
