@@ -25,6 +25,7 @@ import {
 import { useToast } from '@/hooks/use-toast'
 import { useLang } from '@/lib/lang-context'
 import { PasswordInput } from '@/components/store/password-input'
+import { MiTurnoLogo } from '@/components/store/logo'
 import { navigate } from '@/components/store/ui-bits'
 import { fillTemplate, pick, type AdminData } from '@/components/store/types'
 
@@ -125,7 +126,7 @@ export function DevView() {
   if (authed === null) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
       </div>
     )
   }
@@ -155,7 +156,7 @@ export function DevView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Shield className="h-6 w-6 text-amber-600" /> {t('devPanel')}
+            <Shield className="h-6 w-6 text-emerald-600" /> {t('devPanel')}
           </h1>
           <p className="text-sm text-muted-foreground">{email}</p>
         </div>
@@ -177,7 +178,7 @@ export function DevView() {
             ['ajustes', t('settingsTab'), Settings],
           ] as [Tab, string, React.ComponentType<{ className?: string }>][]
         ).map(([key, label, Icon]) => (
-          <Button key={key} variant={tab === key ? 'default' : 'outline'} size="sm" className={tab === key ? 'bg-amber-600 hover:bg-amber-700' : ''} onClick={() => setTab(key)}>
+          <Button key={key} variant={tab === key ? 'default' : 'outline'} size="sm" className={tab === key ? 'bg-emerald-600 hover:bg-emerald-700' : ''} onClick={() => setTab(key)}>
             <Icon className="mr-1.5 h-4 w-4" /> {label}
             {key === 'solicitudes' && unreadJoin > 0 && (
               <Badge className="ml-1.5 bg-red-600 text-white hover:bg-red-600">{unreadJoin}</Badge>
@@ -205,8 +206,8 @@ export function DevView() {
           ].map(({ label, value, sub, Icon }) => (
             <Card key={label}>
               <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-950/60">
-                  <Icon className="h-5 w-5 text-amber-600" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-950/60">
+                  <Icon className="h-5 w-5 text-emerald-600" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{value}</p>
@@ -339,8 +340,12 @@ function DevLogin({ onOk }: { onOk: (email: string) => Promise<void> }) {
     <div className="flex min-h-[70vh] items-center justify-center px-4">
       <Card className="w-full max-w-sm">
         <CardContent className="p-6">
-          <h1 className="flex items-center gap-2 text-lg font-bold">
-            <Shield className="h-5 w-5 text-amber-600" /> {t('devLogin')}
+          {/* Sello propio de la app: el logo acompaña al acceso del panel. */}
+          <div className="flex justify-center pb-1">
+            <MiTurnoLogo className="h-14 w-14 rounded-2xl shadow-sm" />
+          </div>
+          <h1 className="flex items-center justify-center gap-2 text-lg font-bold">
+            <Shield className="h-5 w-5 text-emerald-600" /> {t('devLogin')}
           </h1>
           <form className="mt-4 space-y-3" onSubmit={submit}>
             <div className="space-y-1.5">
@@ -351,7 +356,7 @@ function DevLogin({ onOk }: { onOk: (email: string) => Promise<void> }) {
               <Label htmlFor="dev-pass">{t('password')}</Label>
               <PasswordInput id="dev-pass" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </div>
-            <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" disabled={busy}>
+            <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={busy}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t('signIn')}
             </Button>
           </form>
@@ -393,7 +398,7 @@ function MessagesTab({
             ['general', t('contactTitle')],
           ] as ['all' | 'join' | 'general', string][]
         ).map(([key, label]) => (
-          <Button key={key} variant={filter === key ? 'default' : 'outline'} size="sm" className={filter === key ? 'bg-amber-600 hover:bg-amber-700' : ''} onClick={() => setFilter(key)}>
+          <Button key={key} variant={filter === key ? 'default' : 'outline'} size="sm" className={filter === key ? 'bg-emerald-600 hover:bg-emerald-700' : ''} onClick={() => setFilter(key)}>
             {label}
           </Button>
         ))}
@@ -401,12 +406,12 @@ function MessagesTab({
       <div className="max-h-[36rem] space-y-3 overflow-y-auto rounded-lg pr-1">
         {messages.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">{t('noMessages')}</p>}
         {messages.map((m) => (
-          <Card key={m.id} className={m.read ? '' : 'border-amber-300 bg-amber-50/50 dark:border-amber-900/60 dark:bg-amber-950/30'}>
+          <Card key={m.id} className={m.read ? '' : 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-900/60 dark:bg-emerald-950/30'}>
             <CardContent className="p-4">
               <div className="flex flex-wrap items-center gap-2">
                 {!m.read && <Badge className="bg-red-600 text-white hover:bg-red-600">{t('unread')}</Badge>}
                 {m.kind === 'join' && (
-                  <Badge className="bg-amber-500 text-white hover:bg-amber-500">
+                  <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">
                     <MessageSquarePlus className="mr-1 h-3 w-3" /> {t('publishCta')}
                   </Badge>
                 )}
@@ -501,7 +506,7 @@ function ReportsTab({
             ['all', t('messagesTab')],
           ] as ['pendiente' | 'revisado' | 'all', string][]
         ).map(([key, label]) => (
-          <Button key={key} variant={filter === key ? 'default' : 'outline'} size="sm" className={filter === key ? 'bg-amber-600 hover:bg-amber-700' : ''} onClick={() => setFilter(key)}>
+          <Button key={key} variant={filter === key ? 'default' : 'outline'} size="sm" className={filter === key ? 'bg-emerald-600 hover:bg-emerald-700' : ''} onClick={() => setFilter(key)}>
             {label}
           </Button>
         ))}
@@ -609,7 +614,7 @@ function BusinessesTab({
                   <Switch checked={b.active} onCheckedChange={(v) => void patch(b.id, { active: v })} /> {t('activeLabel')}
                 </label>
                 <label className="flex items-center gap-2 text-xs font-medium">
-                  <Switch checked={b.featured} onCheckedChange={(v) => void patch(b.id, { featured: v })} /> <Crown className="h-3.5 w-3.5 text-amber-600" />
+                  <Switch checked={b.featured} onCheckedChange={(v) => void patch(b.id, { featured: v })} /> <Crown className="h-3.5 w-3.5 text-amber-500" />
                 </label>
                 <Button variant="outline" size="sm" className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40 dark:hover:text-red-400" onClick={() => onDelete(b)}>
                   <Trash2 className="mr-1.5 h-4 w-4" /> {t('delete')}
@@ -649,7 +654,7 @@ function OwnersTab({
     <div className="mt-6">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-bold">{t('ownersTab')}</h2>
-        <Button className="bg-amber-600 hover:bg-amber-700" onClick={onNew}>
+        <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={onNew}>
           <UserRoundPlus className="mr-2 h-4 w-4" /> {t('newOwner')}
         </Button>
       </div>
@@ -669,7 +674,7 @@ function OwnersTab({
                   {o.email} ·{' '}
                   {o.businessName ? (
                     <span>
-                      <Store className="mr-1 inline h-3 w-3 text-amber-600" />
+                      <Store className="mr-1 inline h-3 w-3 text-emerald-600" />
                       {o.businessName}
                     </span>
                   ) : (
@@ -751,7 +756,7 @@ function ResetsTab({
             ['all', t('resetStatusAll')],
           ] as ['pendiente' | 'resuelta' | 'descartada' | 'all', string][]
         ).map(([key, label]) => (
-          <Button key={key} variant={filter === key ? 'default' : 'outline'} size="sm" className={filter === key ? 'bg-amber-600 hover:bg-amber-700' : ''} onClick={() => setFilter(key)}>
+          <Button key={key} variant={filter === key ? 'default' : 'outline'} size="sm" className={filter === key ? 'bg-emerald-600 hover:bg-emerald-700' : ''} onClick={() => setFilter(key)}>
             {label}
           </Button>
         ))}
@@ -759,7 +764,7 @@ function ResetsTab({
       <div className="max-h-[36rem] space-y-3 overflow-y-auto rounded-lg pr-1">
         {filtered.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">{t('noResets')}</p>}
         {filtered.map((r) => (
-          <Card key={r.id} className={r.status === 'pendiente' ? 'border-amber-300 bg-amber-50/50 dark:border-amber-900/60 dark:bg-amber-950/30' : ''}>
+          <Card key={r.id} className={r.status === 'pendiente' ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-900/60 dark:bg-emerald-950/30' : ''}>
             <CardContent className="p-4">
               <div className="flex flex-wrap items-center gap-2">
                 {statusBadge(r)}
@@ -779,7 +784,7 @@ function ResetsTab({
                     {r.ownerName} ·{' '}
                     {r.businessName ? (
                       <span>
-                        <Store className="mr-1 inline h-3 w-3 text-amber-600" />
+                        <Store className="mr-1 inline h-3 w-3 text-emerald-600" />
                         {r.businessName}
                       </span>
                     ) : (
@@ -795,7 +800,7 @@ function ResetsTab({
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button
                     size="sm"
-                    className="bg-amber-600 hover:bg-amber-700"
+                    className="bg-emerald-600 hover:bg-emerald-700"
                     onClick={() => onReset(r)}
                   >
                     <KeyRound className="mr-1.5 h-4 w-4" /> {t('resetPass')}
@@ -912,7 +917,7 @@ function ResetDialog({
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-amber-600" /> {t('resetPass')}
+                <KeyRound className="h-5 w-5 text-emerald-600" /> {t('resetPass')}
               </DialogTitle>
               <DialogDescription>{ownerLabel}</DialogDescription>
             </DialogHeader>
@@ -928,7 +933,7 @@ function ResetDialog({
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={onClose}>{t('cancel')}</Button>
-                <Button type="submit" className="bg-amber-600 hover:bg-amber-700" disabled={busy || ownerId === null}>
+                <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={busy || ownerId === null}>
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t('resetConfirm')}
                 </Button>
               </DialogFooter>
@@ -982,7 +987,7 @@ function OwnerDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <UserRoundPlus className="h-5 w-5 text-amber-600" /> {t('newOwner')}
+            <UserRoundPlus className="h-5 w-5 text-emerald-600" /> {t('newOwner')}
           </DialogTitle>
         </DialogHeader>
         <form className="space-y-4" onSubmit={submit}>
@@ -1000,7 +1005,7 @@ function OwnerDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>{t('cancel')}</Button>
-            <Button type="submit" className="bg-amber-600 hover:bg-amber-700" disabled={busy}>
+            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={busy}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t('save')}
             </Button>
           </DialogFooter>
@@ -1056,7 +1061,7 @@ function SettingsTab({ data, onReload }: { data: AdminData; onReload: () => Prom
       <Card>
         <CardContent className="p-6">
           <h2 className="flex items-center gap-2 text-lg font-bold">
-            <Settings className="h-5 w-5 text-amber-600" /> {t('settingsTab')}
+            <Settings className="h-5 w-5 text-emerald-600" /> {t('settingsTab')}
           </h2>
           <form className="mt-4 space-y-3" onSubmit={saveSettings}>
             <div className="space-y-1.5">
@@ -1085,7 +1090,7 @@ function SettingsTab({ data, onReload }: { data: AdminData; onReload: () => Prom
                 <Input id="set-tg" placeholder="@usuario" value={form.telegram} onChange={(e) => setForm({ ...form, telegram: e.target.value })} />
               </div>
             </div>
-            <Button type="submit" className="bg-amber-600 hover:bg-amber-700" disabled={busy}>
+            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={busy}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t('save')}
             </Button>
           </form>
@@ -1095,7 +1100,7 @@ function SettingsTab({ data, onReload }: { data: AdminData; onReload: () => Prom
       <Card>
         <CardContent className="p-6">
           <h2 className="flex items-center gap-2 text-lg font-bold">
-            <KeyRound className="h-5 w-5 text-amber-600" /> {t('changePassword')}
+            <KeyRound className="h-5 w-5 text-emerald-600" /> {t('changePassword')}
           </h2>
           <form className="mt-4 space-y-3" onSubmit={changePassword}>
             <div className="space-y-1.5">
