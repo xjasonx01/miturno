@@ -33,6 +33,9 @@ por WhatsApp, sin cuentas ni registros.
   ordena el inicio: los mejor valorados aparecen primero.
 - **Bilingüe ES/EN** en toda la interfaz (botón EN/ES de la cabecera), modo
   claro/oscuro y diseño mobile-first.
+- **Sello propio de MiTurno**: logo de calendario con reloj en esmeralda/teal
+  visible dentro de la aplicación (cabecera, carrusel de bienvenida y accesos
+  a los paneles), con color de marca propio en botones y acentos.
 
 ## Cómo funciona la agenda de turnos (dueño)
 
@@ -76,6 +79,13 @@ pasados. La agenda acepta hasta 760 días (más de dos años).
   `ADMIN_PASSWORD`). **Cámbiala en Ajustes → Cambiar contraseña.**
 - Dueño de prueba: `dueno@miturno.cu` / `Prueba2026` (o `TEST_OWNER_EMAIL` /
   `TEST_OWNER_PASSWORD`).
+
+**¿No puedes entrar con esas credenciales?** Solo pasa si la contraseña se
+cambió antes desde el panel o si `ADMIN_EMAIL` + `ADMIN_PASSWORD` están
+definidos en Render con otros valores: la semilla nunca sobrescribe una
+contraseña ya cambiada. Para recuperarlo, define **AMBAS** variables en
+Render y redeploya (el primer arranque sincroniza esa contraseña con la
+cuenta), y luego cámbiala en Ajustes → Cambiar contraseña.
 
 Se siembran además 6 negocios de ejemplo (estética, uñas, barbería, spa,
 tatuajes y veterinaria) con agendas de 3 semanas generadas a partir del

@@ -20,7 +20,9 @@ en dos toques, sin registros.
 Construida con **Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 +
 shadcn/ui + Prisma**, sobre **PostgreSQL (Neon)** en producción y **SQLite**
 en desarrollo local. Arquitectura y paneles reutilizados del proyecto
-Minegocito.
+Minegocito, pero con **identidad visual propia de MiTurno**: logo de
+calendario con reloj en esmeralda/teal (en la cabecera y los accesos a los
+paneles, no solo en el favicon) y color de marca propio.
 
 ---
 
@@ -115,6 +117,15 @@ Abre tu URL `*.onrender.com`:
 
 **Cambia ambas contraseñas** en Ajustes → Cambiar contraseña de cada panel.
 
+**¿El acceso por defecto no funciona?** Solo ocurre si la contraseña se cambió
+antes desde el panel (o si `ADMIN_EMAIL` y `ADMIN_PASSWORD` están definidos en
+Render con otros valores): la semilla nunca sobrescribe una contraseña ya
+cambiada. Para recuperarlo, define **las dos** variables en Render
+(`ADMIN_EMAIL` y `ADMIN_PASSWORD`) y redeploya: en el primer arranque la
+cuenta de ese correo se sincroniza con la contraseña del entorno. Después
+cámbiala desde Ajustes → Cambiar contraseña y, si quieres, elimina las
+variables del entorno.
+
 ---
 
 ## Desarrollo local (SQLite)
@@ -145,6 +156,7 @@ Con `DATABASE_URL` apuntando a Neon/Postgres, usa en su lugar
 src/app/page.tsx                  Página única con router por hash
 src/components/store/             Vistas: inicio, listado, ficha, publicar,
                                   panel del dueño, panel del desarrollador
+src/components/store/logo.tsx     Componente del logo de MiTurno (en la app)
 src/components/store/booking-calendar.tsx        Agenda del visitante (verde/rojo)
 src/components/store/booking-schedule-editor.tsx Agenda del dueño
 src/app/api/owner/                API del dueño (su negocio y su agenda)
