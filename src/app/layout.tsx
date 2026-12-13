@@ -6,10 +6,12 @@ import { ThemeProvider } from "@/components/theme-provider";
 
 // Viewport explícito: el ancho siempre es el del dispositivo y viewport-fit
 // deja que la app ocupe también las zonas con notch en móviles modernos.
+// themeColor pinta la barra del navegador del color de marca de MiTurno.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#059669",
 };
 
 const geistSans = Geist({
