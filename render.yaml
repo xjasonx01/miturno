@@ -1,0 +1,26 @@
+# render.yaml — Blueprint de Render para MiTurno
+# Opción rápida: en Render → New → Blueprint, selecciona el repositorio y
+# rellena DATABASE_URL con la cadena de Neon. Todo lo demás queda definido aquí.
+databases: []   # la base vive en Neon (externa); no se crea ninguna aquí
+
+services:
+  - type: web
+    name: miturno
+    runtime: node
+    plan: free
+    buildCommand: npm install && npx prisma db push && npm run build
+    # El script "start" fija HOSTNAME=0.0.0.0 (imprescindible en Render) y
+    # sirve la carpeta standalone generada por el postbuild.
+    startCommand: npm run start
+    healthCheckPath: /api/public/data
+    envVars:
+      - key: DATABASE_URL
+        sync: false   # se pide al crear el blueprint: cadena de Neon
+      - key: ADMIN_EMAIL
+        sync: false   # opcional; por defecto admin@miturno.cu
+      - key: ADMIN_PASSWORD
+        sync: false   # opcional; por defecto MiTurno2026 (cámbiala)
+      - key: ADMIN_SESSION_SECRET
+        sync: false   # opcional; frase larga y única
+      - key: NODE_VERSION
+        value: "20"
