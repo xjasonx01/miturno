@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useLang } from '@/lib/lang-context'
 import { cn } from '@/lib/utils'
+import { MiTurnoLogo } from '@/components/store/logo'
 import type { Lang } from '@/lib/i18n'
 
 // Preferencia «No volver a mostrar» (localStorage): si existe, la ventana de
@@ -278,8 +279,8 @@ export function WelcomeCarousel({ siteName = 'MiTurno' }: { siteName?: string })
                   aria-label={fmt(d.stepOf, { n: i + 1, t: total })}
                   aria-current={i === step}
                   className={cn(
-                    'h-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
-                    i === step ? 'w-5 bg-amber-600' : 'w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50',
+                    'h-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+                    i === step ? 'w-5 bg-emerald-600' : 'w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50',
                   )}
                 />
               ))}
@@ -297,10 +298,16 @@ export function WelcomeCarousel({ siteName = 'MiTurno' }: { siteName?: string })
               dir === 1 ? 'slide-in-from-right-4' : 'slide-in-from-left-4',
             )}
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm">
-              <Icon className="h-7 w-7" />
-            </div>
-            <span className="mt-3 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-400">
+            {/* La primera diapositiva presenta el sello propio de la app: el
+                logo de MiTurno dentro de la aplicación (no solo en el navegador). */}
+            {step === 0 ? (
+              <MiTurnoLogo className="h-14 w-14 rounded-2xl shadow-sm" />
+            ) : (
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+                <Icon className="h-7 w-7" />
+              </div>
+            )}
+            <span className="mt-3 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-400">
               {badgeLabel}
             </span>
             <DialogTitle className="mt-2 text-xl font-extrabold tracking-tight">
@@ -312,7 +319,7 @@ export function WelcomeCarousel({ siteName = 'MiTurno' }: { siteName?: string })
             <ul className="mt-4 w-full space-y-2 text-left">
               {copy.bullets.map((b) => (
                 <li key={b} className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
                   <span>{b}</span>
                 </li>
               ))}
@@ -340,7 +347,7 @@ export function WelcomeCarousel({ siteName = 'MiTurno' }: { siteName?: string })
                   </Button>
                 )}
                 <Button
-                  className="bg-amber-600 hover:bg-amber-700"
+                  className="bg-emerald-600 hover:bg-emerald-700"
                   onClick={() => (isLast ? close() : go(step + 1))}
                 >
                   {isLast ? (

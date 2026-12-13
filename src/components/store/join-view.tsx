@@ -61,7 +61,7 @@ export function JoinView({ siteName, settings }: Props) {
   return (
     <div className="flex flex-col">
       {/* Portada */}
-      <section className="bg-gradient-to-br from-amber-500 via-orange-500 to-red-500 px-4 py-12 text-white sm:py-16">
+      <section className="bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 px-4 py-12 text-white sm:py-16">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium backdrop-blur">
             <Rocket className="h-4 w-4" /> {t('publishCta')}
@@ -83,11 +83,11 @@ export function JoinView({ siteName, settings }: Props) {
           {steps.map((s, i) => (
             <Card key={s.title} className="relative overflow-hidden">
               <CardContent className="p-6">
-                <span className="absolute right-4 top-3 text-5xl font-black text-amber-500/10" aria-hidden>
+                <span className="absolute right-4 top-3 text-5xl font-black text-emerald-500/10" aria-hidden>
                   {i + 1}
                 </span>
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-950/60">
-                  <s.icon className="h-5.5 w-5.5 text-amber-600" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-950/60">
+                  <s.icon className="h-5.5 w-5.5 text-emerald-600" />
                 </div>
                 <h2 className="mt-3 font-bold">{s.title}</h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
@@ -99,18 +99,18 @@ export function JoinView({ siteName, settings }: Props) {
 
       {/* Contacto directo con el desarrollador */}
       <section className="mx-auto w-full max-w-6xl px-4 pb-10">
-        <Card className="border-amber-200 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/30">
+        <Card className="border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/30">
           <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center">
             <div className="flex-1">
               <h2 className="flex items-center gap-2 font-bold">
-                <MessageCircle className="h-5 w-5 text-amber-600" /> {t('devContactTitle')}
+                <MessageCircle className="h-5 w-5 text-emerald-600" /> {t('devContactTitle')}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t('devContactText')}
                 {devEmail && (
                   <>
                     {' '}
-                    <a className="font-medium text-amber-700 underline underline-offset-2 dark:text-amber-400" href={`mailto:${devEmail}`}>
+                    <a className="font-medium text-emerald-700 underline underline-offset-2 dark:text-emerald-400" href={`mailto:${devEmail}`}>
                       {devEmail}
                     </a>
                   </>
@@ -162,7 +162,7 @@ export function JoinView({ siteName, settings }: Props) {
         <Card>
           <CardContent className="p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <Send className="h-5 w-5 text-amber-600" /> {t('joinFormTitle')}
+              <Send className="h-5 w-5 text-emerald-600" /> {t('joinFormTitle')}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('joinFormText')}</p>
             <form className="mt-4 space-y-3" onSubmit={submitRequest}>
@@ -191,7 +191,7 @@ export function JoinView({ siteName, settings }: Props) {
                   panel (#/panel) y crear su negocio. */}
               <div className="space-y-1.5">
                 <Label htmlFor="join-phone" className="flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-amber-600" /> {t('joinPhone')} *
+                  <Phone className="h-3.5 w-3.5 text-emerald-600" /> {t('joinPhone')} *
                 </Label>
                 <Input
                   id="join-phone"
@@ -219,7 +219,7 @@ export function JoinView({ siteName, settings }: Props) {
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                 />
               </div>
-              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" disabled={sending}>
+              <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={sending}>
                 {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                 {t('send')}
               </Button>
@@ -231,27 +231,27 @@ export function JoinView({ siteName, settings }: Props) {
         <Card className="flex flex-col justify-between">
           <CardContent className="p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <KeyRound className="h-5 w-5 text-amber-600" /> {t('joinLoginTitle')}
+              <KeyRound className="h-5 w-5 text-emerald-600" /> {t('joinLoginTitle')}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('joinLoginText')}</p>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li className="flex items-start gap-2.5">
-                <Store className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <Store className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 {lang === 'en' ? 'Manage your business info anytime' : 'Gestiona la información de tu negocio cuando quieras'}
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 {lang === 'en' ? 'Google Maps location with one-tap directions' : 'Ubicación en Google Maps con direcciones a un toque'}
               </li>
               <li className="flex items-start gap-2.5">
-                <Store className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <Store className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 {lang === 'en' ? 'Mark your available days on the appointment calendar' : 'Marca tus días disponibles en el calendario de turnos'}
               </li>
             </ul>
           </CardContent>
           <CardContent className="pt-0">
             <Button
-              className="w-full bg-amber-600 hover:bg-amber-700"
+              className="w-full bg-emerald-600 hover:bg-emerald-700"
               onClick={() => navigate({ view: 'owner' })}
             >
               <KeyRound className="mr-2 h-4 w-4" /> {t('joinLogin')}

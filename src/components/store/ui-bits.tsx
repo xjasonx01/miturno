@@ -84,7 +84,7 @@ export function BusinessCard({ business, onOpen }: { business: Business; onOpen:
     <button
       type="button"
       onClick={() => onOpen(business.slug)}
-      className="group w-full overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+      className="group w-full overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
       aria-label={business.name}
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
@@ -113,12 +113,12 @@ export function BusinessCard({ business, onOpen }: { business: Business; onOpen:
       </div>
       <div className="space-y-1.5 p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-1 font-semibold group-hover:text-amber-600">{pick(lang, business.name, business.nameEn)}</h3>
+          <h3 className="line-clamp-1 font-semibold group-hover:text-emerald-600">{pick(lang, business.name, business.nameEn)}</h3>
           <Stars value={business.rating} count={business.ratingCount} />
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            <CategoryIcon icon={business.category.icon} className="h-3.5 w-3.5 text-amber-600" />
+            <CategoryIcon icon={business.category.icon} className="h-3.5 w-3.5 text-emerald-600" />
             {pick(lang, business.category.name, business.category.nameEn)}
           </span>
           <span aria-hidden>·</span>
@@ -202,7 +202,7 @@ export function InfoRow({
 }) {
   return (
     <div className="flex items-start gap-3 text-sm">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
       <div className="min-w-0">
         <span className="block text-xs uppercase tracking-wide text-muted-foreground">{label}</span>
         {href ? (
@@ -210,7 +210,7 @@ export function InfoRow({
             href={href}
             target={external ? '_blank' : undefined}
             rel={external ? 'noopener noreferrer' : undefined}
-            className="break-all text-amber-700 hover:text-amber-800 hover:underline dark:text-amber-400 dark:hover:text-amber-300"
+            className="break-all text-emerald-700 hover:text-emerald-800 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
           >
             {value}
           </a>
