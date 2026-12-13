@@ -26,6 +26,7 @@ import { ImageUpload } from '@/components/store/image-upload'
 import { MapPreview } from '@/components/store/map-preview'
 import { PasswordInput } from '@/components/store/password-input'
 import { BookingScheduleEditor } from '@/components/store/booking-schedule-editor'
+import { MiTurnoLogo } from '@/components/store/logo'
 import { parseLatLng } from '@/components/store/maps'
 import { navigate } from '@/components/store/ui-bits'
 import { pick, type BookingDay, type Business, type Category, type Province } from '@/components/store/types'
@@ -81,7 +82,7 @@ export function OwnerView({ onDataChanged }: { onDataChanged?: () => void | Prom
   if (authed === null) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
       </div>
     )
   }
@@ -102,7 +103,7 @@ export function OwnerView({ onDataChanged }: { onDataChanged?: () => void | Prom
   if (!data) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
       </div>
     )
   }
@@ -153,8 +154,12 @@ function OwnerLogin({
     <div className="flex min-h-[70vh] items-center justify-center px-4">
       <Card className="w-full max-w-sm">
         <CardContent className="p-6">
-          <h1 className="flex items-center gap-2 text-lg font-bold">
-            <Store className="h-5 w-5 text-amber-600" /> {t('ownerPanel')}
+          {/* Sello propio de la app: el logo acompaña al acceso del panel. */}
+          <div className="flex justify-center pb-1">
+            <MiTurnoLogo className="h-14 w-14 rounded-2xl shadow-sm" />
+          </div>
+          <h1 className="flex items-center justify-center gap-2 text-lg font-bold">
+            <Store className="h-5 w-5 text-emerald-600" /> {t('ownerPanel')}
           </h1>
           <form className="mt-4 space-y-3" onSubmit={submit}>
             <div className="space-y-1.5">
@@ -165,13 +170,13 @@ function OwnerLogin({
               <Label htmlFor="owner-pass">{t('password')}</Label>
               <PasswordInput id="owner-pass" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </div>
-            <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" disabled={busy}>
+            <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={busy}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t('signIn')}
             </Button>
           </form>
           <button
             type="button"
-            className="mt-3 w-full text-center text-sm font-medium text-muted-foreground transition-colors hover:text-amber-600 hover:underline"
+            className="mt-3 w-full text-center text-sm font-medium text-muted-foreground transition-colors hover:text-emerald-600 hover:underline"
             onClick={() => setForgotOpen(true)}
           >
             {t('forgotPassword')}
@@ -244,7 +249,7 @@ function ForgotPasswordDialog({
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Lock className="h-5 w-5 text-amber-600" /> {t('forgotPasswordTitle')}
+                <Lock className="h-5 w-5 text-emerald-600" /> {t('forgotPasswordTitle')}
               </DialogTitle>
               <DialogDescription>{t('forgotPasswordText')}</DialogDescription>
             </DialogHeader>
@@ -255,7 +260,7 @@ function ForgotPasswordDialog({
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={onClose}>{t('cancel')}</Button>
-                <Button type="submit" className="bg-amber-600 hover:bg-amber-700" disabled={busy}>
+                <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={busy}>
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t('forgotPasswordSend')}
                 </Button>
               </DialogFooter>
@@ -287,7 +292,7 @@ function OwnerDashboard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Store className="h-6 w-6 text-amber-600" /> {t('ownerPanel')}
+            <Store className="h-6 w-6 text-emerald-600" /> {t('ownerPanel')}
           </h1>
           <p className="text-sm text-muted-foreground">
             {t('ownerGreeting')}, {data.owner.name || data.owner.email}
@@ -307,9 +312,9 @@ function OwnerDashboard({
 
       {!business ? (
         <>
-          <Card className="mt-6 border-amber-200 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/30">
+          <Card className="mt-6 border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/30">
             <CardContent className="flex items-start gap-3 p-5">
-              <Store className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <Store className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
               <p className="text-sm leading-relaxed">{t('ownerNoBusiness')}</p>
             </CardContent>
           </Card>
@@ -335,7 +340,7 @@ function OwnerDashboard({
                 ['cuenta', t('ownerAccount'), Settings2],
               ] as [OwnerTab, string, React.ComponentType<{ className?: string }>][]
             ).map(([key, label, Icon]) => (
-              <Button key={key} variant={tab === key ? 'default' : 'outline'} size="sm" className={tab === key ? 'bg-amber-600 hover:bg-amber-700' : ''} onClick={() => setTab(key)}>
+              <Button key={key} variant={tab === key ? 'default' : 'outline'} size="sm" className={tab === key ? 'bg-emerald-600 hover:bg-emerald-700' : ''} onClick={() => setTab(key)}>
                 <Icon className="mr-1.5 h-4 w-4" /> {label}
               </Button>
             ))}
@@ -476,7 +481,7 @@ function BusinessForm({
     <Card className="mt-6">
       <CardContent className="p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Pencil className="h-5 w-5 text-amber-600" />
+          <Pencil className="h-5 w-5 text-emerald-600" />
           {business ? t('ownerEdit') : t('ownerCreate')}
         </h2>
 
@@ -542,7 +547,7 @@ function BusinessForm({
           {/* Ubicación */}
           <div className="space-y-4 rounded-lg border p-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              <MapPin className="h-4 w-4 text-amber-600" /> {t('locationSection')}
+              <MapPin className="h-4 w-4 text-emerald-600" /> {t('locationSection')}
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
@@ -643,7 +648,7 @@ function BusinessForm({
             )}
           </div>
 
-          <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700 sm:w-auto" disabled={busy}>
+          <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 sm:w-auto" disabled={busy}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t('save')}
           </Button>
         </form>
@@ -683,7 +688,7 @@ function AccountCard({
     <Card className="mt-6">
       <CardContent className="p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Settings2 className="h-5 w-5 text-amber-600" /> {t('ownerAccount')}
+          <Settings2 className="h-5 w-5 text-emerald-600" /> {t('ownerAccount')}
         </h2>
         <form className="mt-4 grid max-w-md gap-3" onSubmit={submit}>
           <div className="space-y-1.5">
