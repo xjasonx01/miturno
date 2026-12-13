@@ -226,12 +226,21 @@ async function doSeed() {
     },
   })
 
-  // Usuario desarrollador inicial (panel privado #/desarrollador)
+  // Usuario desarrollador inicial (panel privado #/desarrollador).
+  // - Sin ADMIN_EMAIL/ADMIN_PASSWORD en el entorno: se crea la cuenta por
+  //   defecto (admin@miturno.cu / MiTurno2026) solo si aún no existe, y jamás
+  //   se toca una contraseña que el desarrollador ya cambió desde el panel.
+  // - Con ADMIN_EMAIL y ADMIN_PASSWORD definidos a la vez (Render o .env): la
+  //   cuenta de ese correo se sincroniza SIEMPRE con la contraseña del
+  //   entorno. Así, si la cuenta se sembró en su día con otras credenciales,
+  //   basta con poner las dos variables y redeployar para recuperar el
+  //   acceso; después puede cambiarse con calma desde Ajustes → Contraseña.
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@miturno.cu').toLowerCase()
   const adminPassword = process.env.ADMIN_PASSWORD || 'MiTurno2026'
+  const adminEnvExplicit = Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)
   await db.adminUser.upsert({
     where: { email: adminEmail },
-    update: {},
+    update: adminEnvExplicit ? { passwordHash: hashPassword(adminPassword) } : {},
     create: { email: adminEmail, passwordHash: hashPassword(adminPassword) },
   })
 
