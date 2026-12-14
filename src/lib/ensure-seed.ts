@@ -283,6 +283,165 @@ async function syncAdminFromEnv() {
   }
 }
 
+// La base de Neon puede estar vacía si `prisma db push` no corrió en el build
+// de Render. Sin estas tablas el acceso falla antes de mirar la contraseña
+// ("The table public.AdminUser does not exist"). El DDL es el de
+// `prisma migrate diff` y solo crea lo que falta.
+async function ensureCoreTables() {
+  if (!/^postgres(ql)?:\/\//i.test(readEnv('DATABASE_URL'))) return
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS "Setting" (
+      "key" TEXT NOT NULL,
+      "value" TEXT NOT NULL,
+      CONSTRAINT "Setting_pkey" PRIMARY KEY ("key")
+    )`,
+    `CREATE TABLE IF NOT EXISTS "AdminUser" (
+      "id" TEXT NOT NULL,
+      "email" TEXT NOT NULL,
+      "passwordHash" TEXT NOT NULL,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "AdminUser_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "AdminUser_email_key" ON "AdminUser"("email")`,
+    `CREATE TABLE IF NOT EXISTS "Category" (
+      "id" TEXT NOT NULL,
+      "slug" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "nameEn" TEXT,
+      "icon" TEXT,
+      "sortOrder" INTEGER NOT NULL DEFAULT 0,
+      "active" BOOLEAN NOT NULL DEFAULT true,
+      CONSTRAINT "Category_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "Category_slug_key" ON "Category"("slug")`,
+    `CREATE TABLE IF NOT EXISTS "Province" (
+      "id" TEXT NOT NULL,
+      "slug" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "nameEn" TEXT,
+      "sortOrder" INTEGER NOT NULL DEFAULT 0,
+      "active" BOOLEAN NOT NULL DEFAULT true,
+      CONSTRAINT "Province_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "Province_slug_key" ON "Province"("slug")`,
+    `CREATE TABLE IF NOT EXISTS "Municipality" (
+      "id" TEXT NOT NULL,
+      "slug" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "nameEn" TEXT,
+      "provinceId" TEXT NOT NULL,
+      "sortOrder" INTEGER NOT NULL DEFAULT 0,
+      "active" BOOLEAN NOT NULL DEFAULT true,
+      CONSTRAINT "Municipality_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "Municipality_slug_key" ON "Municipality"("slug")`,
+    `CREATE TABLE IF NOT EXISTS "OwnerUser" (
+      "id" TEXT NOT NULL,
+      "email" TEXT NOT NULL,
+      "passwordHash" TEXT NOT NULL,
+      "name" TEXT,
+      "businessId" TEXT,
+      "active" BOOLEAN NOT NULL DEFAULT true,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "OwnerUser_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "OwnerUser_email_key" ON "OwnerUser"("email")`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "OwnerUser_businessId_key" ON "OwnerUser"("businessId")`,
+    `CREATE TABLE IF NOT EXISTS "Business" (
+      "id" TEXT NOT NULL,
+      "slug" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "nameEn" TEXT,
+      "description" TEXT NOT NULL,
+      "descriptionEn" TEXT,
+      "categoryId" TEXT NOT NULL,
+      "municipalityId" TEXT NOT NULL,
+      "address" TEXT,
+      "phone" TEXT,
+      "whatsapp" TEXT,
+      "whatsappGroup" TEXT,
+      "telegramGroup" TEXT,
+      "email" TEXT,
+      "website" TEXT,
+      "instagram" TEXT,
+      "facebook" TEXT,
+      "hours" TEXT,
+      "coverUrl" TEXT,
+      "lat" DOUBLE PRECISION,
+      "lng" DOUBLE PRECISION,
+      "rating" DOUBLE PRECISION NOT NULL DEFAULT 4.5,
+      "featured" BOOLEAN NOT NULL DEFAULT false,
+      "delivery" BOOLEAN NOT NULL DEFAULT false,
+      "bookingsEnabled" BOOLEAN NOT NULL DEFAULT true,
+      "bookingDays" TEXT NOT NULL DEFAULT '[]',
+      "active" BOOLEAN NOT NULL DEFAULT true,
+      "sortOrder" INTEGER NOT NULL DEFAULT 0,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL,
+      CONSTRAINT "Business_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "Business_slug_key" ON "Business"("slug")`,
+    `CREATE TABLE IF NOT EXISTS "ContactMessage" (
+      "id" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "contact" TEXT NOT NULL,
+      "phone" TEXT,
+      "message" TEXT NOT NULL,
+      "kind" TEXT NOT NULL DEFAULT 'general',
+      "read" BOOLEAN NOT NULL DEFAULT false,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "ContactMessage_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE TABLE IF NOT EXISTS "BusinessRating" (
+      "id" TEXT NOT NULL,
+      "businessId" TEXT NOT NULL,
+      "visitorId" TEXT NOT NULL,
+      "stars" INTEGER NOT NULL,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL,
+      CONSTRAINT "BusinessRating_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "BusinessRating_businessId_visitorId_key" ON "BusinessRating"("businessId", "visitorId")`,
+    `CREATE TABLE IF NOT EXISTS "BusinessReport" (
+      "id" TEXT NOT NULL,
+      "businessId" TEXT NOT NULL,
+      "visitorId" TEXT NOT NULL,
+      "message" TEXT NOT NULL,
+      "status" TEXT NOT NULL DEFAULT 'pendiente',
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "BusinessReport_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE TABLE IF NOT EXISTS "PasswordResetRequest" (
+      "id" TEXT NOT NULL,
+      "email" TEXT NOT NULL,
+      "status" TEXT NOT NULL DEFAULT 'pendiente',
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "resolvedAt" TIMESTAMP(3),
+      CONSTRAINT "PasswordResetRequest_pkey" PRIMARY KEY ("id")
+    )`,
+    `CREATE INDEX IF NOT EXISTS "PasswordResetRequest_email_idx" ON "PasswordResetRequest"("email")`,
+    `CREATE INDEX IF NOT EXISTS "PasswordResetRequest_status_idx" ON "PasswordResetRequest"("status")`,
+  ]
+  for (const sql of statements) {
+    await db.$executeRawUnsafe(sql)
+  }
+  const foreignKeys = [
+    `ALTER TABLE "Municipality" ADD CONSTRAINT "Municipality_provinceId_fkey" FOREIGN KEY ("provinceId") REFERENCES "Province"("id") ON DELETE RESTRICT ON UPDATE CASCADE`,
+    `ALTER TABLE "Business" ADD CONSTRAINT "Business_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "Category"("id") ON DELETE RESTRICT ON UPDATE CASCADE`,
+    `ALTER TABLE "Business" ADD CONSTRAINT "Business_municipalityId_fkey" FOREIGN KEY ("municipalityId") REFERENCES "Municipality"("id") ON DELETE RESTRICT ON UPDATE CASCADE`,
+    `ALTER TABLE "OwnerUser" ADD CONSTRAINT "OwnerUser_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
+    `ALTER TABLE "BusinessRating" ADD CONSTRAINT "BusinessRating_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+    `ALTER TABLE "BusinessReport" ADD CONSTRAINT "BusinessReport_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  ]
+  for (const sql of foreignKeys) {
+    try {
+      await db.$executeRawUnsafe(sql)
+    } catch (e) {
+      if (!isIgnorableSchemaError(e)) throw e
+    }
+  }
+}
+
 // Un ALTER que ya no hace falta no debe impedir el acceso. Se anota y se sigue.
 async function ignoreSchemaError(step: string, fn: () => Promise<void>) {
   try {
@@ -293,8 +452,9 @@ async function ignoreSchemaError(step: string, fn: () => Promise<void>) {
 }
 
 async function doSeed() {
-  // La cuenta del desarrollador va primero. Si un ajuste de tablas falla,
-  // el correo y la contraseña de Render igual se pueden comprobar.
+  // Tablas primero: en Neon vacía no existe AdminUser y el acceso ni compara
+  // la contraseña. Luego la cuenta, aunque un ajuste posterior falle.
+  await ensureCoreTables()
   await syncAdminFromEnv()
 
   await ignoreSchemaError('columnas', () => ensureBusinessColumns())
