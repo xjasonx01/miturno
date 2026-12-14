@@ -38,7 +38,7 @@ export function ensureSeed(): Promise<void> {
 // Business se añaden aquí de forma idempotente para que el despliegue
 // (Render/Neon) no necesite pasos manuales de migración.
 async function ensureBusinessColumns() {
-  const url = process.env.DATABASE_URL || ''
+  const url = readEnv('DATABASE_URL')
   const isPostgres = /^postgres(ql)?:\/\//i.test(url)
   // Columnas de la agenda de turnos: el interruptor de la modalidad y la
   // lista de días configurados (texto JSON). Negocios creados por una
@@ -69,6 +69,20 @@ async function ensureBusinessColumns() {
   await ensurePasswordResetTable(isPostgres)
 }
 
+// Prisma a veces deja el código SQL en meta y no en message. "already exists"
+// y "duplicate column" son el mismo caso: la columna o la restricción ya está.
+function isIgnorableSchemaError(e: unknown): boolean {
+  const err = e as { message?: string; code?: string; meta?: { code?: string; message?: string } }
+  const text = `${err?.code || ''} ${err?.meta?.code || ''} ${err?.message || ''} ${err?.meta?.message || ''}`.toLowerCase()
+  return (
+    text.includes('already exists') ||
+    text.includes('duplicate') ||
+    text.includes('42710') ||
+    text.includes('42p07') ||
+    text.includes('42701')
+  )
+}
+
 // Crea las tablas "BusinessRating" y "BusinessReport" si todavía no existen
 // (despliegues sobre bases ya creadas con versiones anteriores). El DDL
 // replica el que generaría `prisma db push`, así que las dos vías son
@@ -86,8 +100,7 @@ async function ensureRatingReportTables(isPostgres: boolean) {
     try {
       await db.$executeRawUnsafe(`ALTER TABLE "BusinessRating" ADD CONSTRAINT "BusinessRating_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE`)
     } catch (e) {
-      const msg = String((e as { message?: string })?.message || e)
-      if (!msg.toLowerCase().includes('already exists')) throw e
+      if (!isIgnorableSchemaError(e)) throw e
     }
     await db.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "BusinessRating_businessId_visitorId_key" ON "BusinessRating"("businessId", "visitorId")`)
     await db.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "BusinessRating_businessId_idx" ON "BusinessRating"("businessId")`)
@@ -103,8 +116,7 @@ async function ensureRatingReportTables(isPostgres: boolean) {
     try {
       await db.$executeRawUnsafe(`ALTER TABLE "BusinessReport" ADD CONSTRAINT "BusinessReport_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE`)
     } catch (e) {
-      const msg = String((e as { message?: string })?.message || e)
-      if (!msg.toLowerCase().includes('already exists')) throw e
+      if (!isIgnorableSchemaError(e)) throw e
     }
     await db.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "BusinessReport_businessId_idx" ON "BusinessReport"("businessId")`)
   } else {
@@ -132,8 +144,7 @@ async function ensureRatingReportTables(isPostgres: boolean) {
       )`)
       await db.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "BusinessReport_businessId_idx" ON "BusinessReport"("businessId")`)
     } catch (e) {
-      const msg = String((e as { message?: string })?.message || e)
-      if (!msg.toLowerCase().includes('already exists')) throw e
+      if (!isIgnorableSchemaError(e)) throw e
     }
   }
 }
@@ -164,8 +175,7 @@ async function ensurePasswordResetTable(isPostgres: boolean) {
       await db.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "PasswordResetRequest_email_idx" ON "PasswordResetRequest"("email")`)
       await db.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "PasswordResetRequest_status_idx" ON "PasswordResetRequest"("status")`)
     } catch (e) {
-      const msg = String((e as { message?: string })?.message || e)
-      if (!msg.toLowerCase().includes('already exists')) throw e
+      if (!isIgnorableSchemaError(e)) throw e
     }
   }
 }
@@ -180,8 +190,7 @@ async function ensureColumns(table: string, columns: Array<[string, string]>, is
       try {
         await db.$executeRawUnsafe(`ALTER TABLE "${table}" ADD COLUMN "${name}" ${type}`)
       } catch (e) {
-        const msg = String((e as { message?: string })?.message || e)
-        if (!msg.toLowerCase().includes('duplicate column')) throw e
+        if (!isIgnorableSchemaError(e)) throw e
       }
     }
   }
@@ -274,37 +283,50 @@ async function syncAdminFromEnv() {
   }
 }
 
-async function doSeed() {
-  // Columnas nuevas antes de usar el modelo Business.
-  await ensureBusinessColumns()
-
-  // Ajustes del sitio: se sincronizan SIEMPRE (aunque la base ya tenga datos)
-  // para que el correo, WhatsApp y Telegram del desarrollador estén al día.
-  for (const [key, value] of Object.entries(SETTINGS)) {
-    await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } })
+// Un ALTER que ya no hace falta no debe impedir el acceso. Se anota y se sigue.
+async function ignoreSchemaError(step: string, fn: () => Promise<void>) {
+  try {
+    await fn()
+  } catch (e) {
+    console.error(`[seed] ${step}`, e)
   }
+}
 
-  // Cuenta de dueño de prueba: disponible siempre para poder probar el
-  // flujo completo (entrar → crear negocio → verlo en la página principal).
-  await db.ownerUser.upsert({
-    where: { email: TEST_OWNER_EMAIL },
-    update: {},
-    create: {
-      email: TEST_OWNER_EMAIL,
-      name: 'Dueño de prueba',
-      passwordHash: hashPassword(TEST_OWNER_PASSWORD),
-    },
-  })
-
-  // Usuario desarrollador (panel privado #/desarrollador). Ver syncAdminFromEnv.
+async function doSeed() {
+  // La cuenta del desarrollador va primero. Si un ajuste de tablas falla,
+  // el correo y la contraseña de Render igual se pueden comprobar.
   await syncAdminFromEnv()
 
-  await syncReferenceData()
+  await ignoreSchemaError('columnas', () => ensureBusinessColumns())
+
+  await ignoreSchemaError('ajustes', async () => {
+    // Ajustes del sitio: se sincronizan SIEMPRE (aunque la base ya tenga datos)
+    // para que el correo, WhatsApp y Telegram del desarrollador estén al día.
+    for (const [key, value] of Object.entries(SETTINGS)) {
+      await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } })
+    }
+
+    // Cuenta de dueño de prueba: disponible siempre para poder probar el
+    // flujo completo (entrar → crear negocio → verlo en la página principal).
+    await db.ownerUser.upsert({
+      where: { email: TEST_OWNER_EMAIL },
+      update: {},
+      create: {
+        email: TEST_OWNER_EMAIL,
+        name: 'Dueño de prueba',
+        passwordHash: hashPassword(TEST_OWNER_PASSWORD),
+      },
+    })
+  })
+
+  await ignoreSchemaError('referencia', () => syncReferenceData())
 
   // Negocios de ejemplo: solo si la base no tiene ninguno.
-  if ((await db.business.count()) === 0) {
-    await seedBusinesses()
-  }
+  await ignoreSchemaError('negocios', async () => {
+    if ((await db.business.count()) === 0) {
+      await seedBusinesses()
+    }
+  })
 }
 
 // Provincias, municipios y categorías: se crean los que falten, sin tocar

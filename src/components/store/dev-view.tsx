@@ -95,10 +95,14 @@ export function DevView() {
       setOwners(o.owners)
       setResets(r.resets)
       setAuthed(true)
-    } catch {
+    } catch (e) {
+      const code = e instanceof Error ? e.message : ''
+      if (code !== 'unauthorized') {
+        toast({ description: t('serverAuthError'), variant: 'destructive' })
+      }
       setAuthed(false)
     }
-  }, [])
+  }, [t, toast])
 
   useEffect(() => {
     void (async () => {
@@ -329,8 +333,12 @@ function DevLogin({ onOk }: { onOk: (email: string) => Promise<void> }) {
     try {
       const r = await api<{ ok: true; email: string }>('/api/auth/login', 'POST', { email, password })
       await onOk(r.email)
-    } catch {
-      toast({ description: t('invalidCredentials'), variant: 'destructive' })
+    } catch (e) {
+      const code = e instanceof Error ? e.message : ''
+      toast({
+        description: code === 'invalid_credentials' || code === 'missing_fields' ? t('invalidCredentials') : t('serverAuthError'),
+        variant: 'destructive',
+      })
     } finally {
       setBusy(false)
     }

@@ -5,6 +5,16 @@ import { ensureSeed } from '@/lib/ensure-seed'
 
 export const dynamic = 'force-dynamic'
 
+function publicDbError(e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e)
+  return msg
+    .replace(/postgres(?:ql)?:\/\/\S+/gi, '[db]')
+    .replace(/file:\S+/gi, '[db]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 280)
+}
+
 export async function POST(req: NextRequest) {
   try {
     await ensureSeed()
@@ -20,7 +30,8 @@ export async function POST(req: NextRequest) {
     }
     await setSessionCookie(admin.email)
     return NextResponse.json({ ok: true, email: admin.email })
-  } catch {
-    return NextResponse.json({ error: 'bad_request' }, { status: 400 })
+  } catch (e) {
+    console.error('login', e)
+    return NextResponse.json({ error: 'server_error', detail: publicDbError(e) }, { status: 503 })
   }
 }

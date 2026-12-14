@@ -21,7 +21,8 @@ export async function POST(req: NextRequest) {
     }
     await setOwnerSessionCookie(owner.email)
     return NextResponse.json({ ok: true, email: owner.email, name: owner.name })
-  } catch {
-    return NextResponse.json({ error: 'bad_request' }, { status: 400 })
+  } catch (e) {
+    console.error('owner login', e)
+    return NextResponse.json({ error: 'server_error' }, { status: 503 })
   }
 }

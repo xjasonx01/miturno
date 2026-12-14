@@ -143,8 +143,12 @@ function OwnerLogin({
     try {
       await api('/api/auth/owner/login', 'POST', { email, password })
       await onOk()
-    } catch {
-      toast({ description: t('invalidCredentials'), variant: 'destructive' })
+    } catch (e) {
+      const code = e instanceof Error ? e.message : ''
+      toast({
+        description: code === 'invalid_credentials' || code === 'missing_fields' ? t('invalidCredentials') : t('serverAuthError'),
+        variant: 'destructive',
+      })
     } finally {
       setBusy(false)
     }
