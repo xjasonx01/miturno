@@ -30,4 +30,19 @@ if (fs.existsSync(staticSrc)) {
   console.log('> prepare-standalone: .next/static copiado a .next/standalone/.next/static/')
 }
 
+// El cliente de Prisma y su motor no siempre entran en el trazado de
+// Next. Sin esta copia, en Render la primera consulta revienta y el panel
+// responde como si el correo o la contraseña estuvieran mal.
+function copyIntoStandalone(rel) {
+  const src = path.join(root, rel)
+  if (!fs.existsSync(src)) return
+  const dest = path.join(standalone, rel)
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.cpSync(src, dest, { recursive: true })
+  console.log(`> prepare-standalone: ${rel} copiado`)
+}
+
+copyIntoStandalone(path.join('node_modules', '.prisma'))
+copyIntoStandalone(path.join('node_modules', '@prisma', 'client'))
+
 console.log('> prepare-standalone: listo.')
