@@ -204,6 +204,76 @@ function generateBookingDays(businessIndex: number): string {
   return JSON.stringify(days)
 }
 
+// Lee una variable de entorno en tiempo de ejecución. El acceso
+// process.env['NOMBRE'] no lo congela el build de Next: en Render el valor
+// es el del servicio arrancado, no el que hubiera (o no) durante `next build`.
+// También quita espacios y comillas que se cuelan al pegar el valor en el panel.
+function readEnv(name: string): string {
+  const raw = process.env[name]
+  if (typeof raw !== 'string') return ''
+  let value = raw.trim()
+  if (value.length >= 2) {
+    const quote = value[0]
+    if ((quote === '"' || quote === "'") && value.endsWith(quote)) {
+      value = value.slice(1, -1).trim()
+    }
+  }
+  return value
+}
+
+const DEFAULT_ADMIN_EMAIL = 'admin@miturno.cu'
+const DEFAULT_ADMIN_PASSWORD = 'MiTurno2026'
+
+// Sincroniza la cuenta del desarrollador con ADMIN_EMAIL / ADMIN_PASSWORD.
+//
+// La cuenta se crea en el primer arranque. Si después se definen las
+// variables en Render, el upsert anterior solo cambiaba la contraseña cuando
+// las DOS estaban presentes. Con solo ADMIN_PASSWORD (o con un correo nuevo
+// y la cuenta vieja todavía en la base) el formulario seguía rechazando las
+// credenciales del entorno.
+//
+// - ADMIN_PASSWORD definido: esa contraseña queda en la cuenta, aunque se
+//   hubiera cambiado antes desde el panel. Si falta ADMIN_EMAIL, se aplica a
+//   admin@miturno.cu.
+// - ADMIN_EMAIL distinto y una sola cuenta existente: se le cambia el correo
+//   para que coincida con el que se escribe al entrar.
+// - Sin variables: se crea la cuenta por defecto solo si no existe, y no se
+//   toca una contraseña ya cambiada.
+async function syncAdminFromEnv() {
+  const emailFromEnv = readEnv('ADMIN_EMAIL').toLowerCase()
+  const passwordFromEnv = readEnv('ADMIN_PASSWORD')
+  const email = emailFromEnv || DEFAULT_ADMIN_EMAIL
+  const passwordExplicit = passwordFromEnv.length > 0
+
+  let admin = await db.adminUser.findUnique({ where: { email } })
+  if (!admin && emailFromEnv) {
+    const admins = await db.adminUser.findMany({ orderBy: { createdAt: 'asc' } })
+    if (admins.length === 1 && admins[0].email !== email) {
+      admin = await db.adminUser.update({
+        where: { id: admins[0].id },
+        data: { email },
+      })
+    }
+  }
+
+  if (!admin) {
+    await db.adminUser.create({
+      data: {
+        email,
+        passwordHash: hashPassword(passwordExplicit ? passwordFromEnv : DEFAULT_ADMIN_PASSWORD),
+      },
+    })
+    return
+  }
+
+  if (passwordExplicit) {
+    await db.adminUser.update({
+      where: { id: admin.id },
+      data: { passwordHash: hashPassword(passwordFromEnv) },
+    })
+  }
+}
+
 async function doSeed() {
   // Columnas nuevas antes de usar el modelo Business.
   await ensureBusinessColumns()
@@ -226,23 +296,8 @@ async function doSeed() {
     },
   })
 
-  // Usuario desarrollador inicial (panel privado #/desarrollador).
-  // - Sin ADMIN_EMAIL/ADMIN_PASSWORD en el entorno: se crea la cuenta por
-  //   defecto (admin@miturno.cu / MiTurno2026) solo si aún no existe, y jamás
-  //   se toca una contraseña que el desarrollador ya cambió desde el panel.
-  // - Con ADMIN_EMAIL y ADMIN_PASSWORD definidos a la vez (Render o .env): la
-  //   cuenta de ese correo se sincroniza SIEMPRE con la contraseña del
-  //   entorno. Así, si la cuenta se sembró en su día con otras credenciales,
-  //   basta con poner las dos variables y redeployar para recuperar el
-  //   acceso; después puede cambiarse con calma desde Ajustes → Contraseña.
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@miturno.cu').toLowerCase()
-  const adminPassword = process.env.ADMIN_PASSWORD || 'MiTurno2026'
-  const adminEnvExplicit = Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)
-  await db.adminUser.upsert({
-    where: { email: adminEmail },
-    update: adminEnvExplicit ? { passwordHash: hashPassword(adminPassword) } : {},
-    create: { email: adminEmail, passwordHash: hashPassword(adminPassword) },
-  })
+  // Usuario desarrollador (panel privado #/desarrollador). Ver syncAdminFromEnv.
+  await syncAdminFromEnv()
 
   await syncReferenceData()
 
