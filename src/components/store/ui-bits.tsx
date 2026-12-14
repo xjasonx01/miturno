@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import {
   Cake, Camera, Dumbbell, Gem, GraduationCap, HeartPulse, PenTool, PawPrint,
   Scissors, Sparkles, Stethoscope, Wrench, Store, Star, MapPin, Crown,
@@ -45,6 +45,8 @@ export type Route =
   | { view: 'owner' }
   | { view: 'dev' } // ruta privada del desarrollador, sin enlace visible en el sitio
 
+const HOME_ROUTE: Route = { view: 'home' }
+
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '')
   if (h.startsWith('/negocio/')) return { view: 'business', slug: decodeURIComponent(h.slice('/negocio/'.length)) }
@@ -52,29 +54,64 @@ export function parseHash(hash: string): Route {
   if (h.startsWith('/publicar')) return { view: 'join' }
   if (h.startsWith('/panel')) return { view: 'owner' }
   if (h.startsWith('/desarrollador')) return { view: 'dev' }
-  return { view: 'home' }
+  return HOME_ROUTE
+}
+
+function hashFor(route: Route): string {
+  if (route.view === 'home') return '/'
+  if (route.view === 'list') return '/negocios'
+  if (route.view === 'join') return '/publicar'
+  if (route.view === 'owner') return '/panel'
+  if (route.view === 'dev') return '/desarrollador'
+  return `/negocio/${encodeURIComponent(route.slug)}`
+}
+
+function routeKey(route: Route): string {
+  return route.view === 'business' ? `business:${route.slug}` : route.view
+}
+
+// Almacén externo (mismo patrón que el idioma): el clic actualiza la vista
+// en el acto. Next.js a veces cambia el fragmento con pushState, y ese
+// camino no dispara hashchange; si el hash nuevo es igual al actual, el
+// navegador tampoco avisa. Sin este almacén el botón parece no hacer nada.
+let currentRoute: Route = typeof window === 'undefined' ? HOME_ROUTE : parseHash(window.location.hash)
+const routeListeners = new Set<() => void>()
+
+function emitRoute(next: Route) {
+  if (routeKey(currentRoute) === routeKey(next)) return
+  currentRoute = next
+  for (const listener of routeListeners) listener()
+}
+
+function syncFromBrowser() {
+  emitRoute(parseHash(window.location.hash))
+  window.scrollTo({ top: 0 })
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', syncFromBrowser)
+  window.addEventListener('popstate', syncFromBrowser)
+}
+
+function subscribeRoute(listener: () => void) {
+  routeListeners.add(listener)
+  return () => {
+    routeListeners.delete(listener)
+  }
 }
 
 export function navigate(route: Route) {
-  if (route.view === 'home') window.location.hash = '/'
-  else if (route.view === 'list') window.location.hash = '/negocios'
-  else if (route.view === 'join') window.location.hash = '/publicar'
-  else if (route.view === 'owner') window.location.hash = '/panel'
-  else if (route.view === 'dev') window.location.hash = '/desarrollador'
-  else window.location.hash = `/negocio/${encodeURIComponent(route.slug)}`
+  const hash = hashFor(route)
+  // Primero la vista, después el hash: así cambia aunque hashchange no llegue.
+  emitRoute(parseHash(`#${hash}`))
+  if (typeof window === 'undefined') return
+  const currentHash = window.location.hash.replace(/^#/, '')
+  if (currentHash !== hash) window.location.hash = hash
+  window.scrollTo({ top: 0 })
 }
 
 export function useHashRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseHash(typeof window === 'undefined' ? '' : window.location.hash))
-  const onChange = useCallback(() => {
-    setRoute(parseHash(window.location.hash))
-    window.scrollTo({ top: 0 })
-  }, [])
-  useEffect(() => {
-    window.addEventListener('hashchange', onChange)
-    return () => window.removeEventListener('hashchange', onChange)
-  }, [onChange])
-  return route
+  return useSyncExternalStore(subscribeRoute, () => currentRoute, () => HOME_ROUTE)
 }
 
 // ---------- Tarjeta de negocio ----------
