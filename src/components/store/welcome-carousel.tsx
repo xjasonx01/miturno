@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import {
   CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, PartyPopper,
   Search, CalendarCheck, Sparkles, Store,
@@ -227,6 +227,22 @@ export function WelcomeCarousel({ siteName = 'MiTurno' }: { siteName?: string })
   const canShow = useSyncExternalStore(subscribeVisible, getVisibleSnapshot, getServerVisibleSnapshot)
   const open = canShow && !dismissed
 
+  // Radix restaura pointer-events al terminar la animación de cierre. Si esa
+  // limpieza no corre, los botones de la cabecera siguen sin recibir clics.
+  useEffect(() => {
+    if (open) return
+    const clear = () => {
+      document.body.style.pointerEvents = ''
+    }
+    clear()
+    const soon = window.setTimeout(clear, 0)
+    const later = window.setTimeout(clear, 350)
+    return () => {
+      window.clearTimeout(soon)
+      window.clearTimeout(later)
+    }
+  }, [open])
+
   // Único punto de cierre (Omitir, ESC, fondo o terminar): si la casilla está
   // marcada, la preferencia se guarda antes de cerrar y no se vuelve a abrir.
   const close = useCallback(() => {
@@ -239,6 +255,9 @@ export function WelcomeCarousel({ siteName = 'MiTurno' }: { siteName?: string })
       cachedVisible = false
     }
     setDismissed(true)
+    // Radix a veces deja pointer-events: none en body al cerrar el diálogo
+    // y la cabecera (Inicio, búsqueda, Publicar) deja de recibir clics.
+    document.body.style.pointerEvents = ''
   }, [dontShow])
 
   // Avanza o retrocede; guarda la dirección para animar el deslizamiento.

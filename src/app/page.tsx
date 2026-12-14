@@ -94,11 +94,11 @@ function AppShell() {
               botón «Publicar») para que la cabecera quepa en cualquier
               pantalla sin desbordar; las etiquetas aparecen desde sm. */}
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Principal">
-            <Button variant="ghost" size="sm" className="px-2.5 sm:px-3" onClick={() => navigate({ view: 'home' })} aria-label={lang === 'en' ? 'Home' : 'Inicio'} title={lang === 'en' ? 'Home' : 'Inicio'}>
+            <Button type="button" variant="ghost" size="sm" className="px-2.5 sm:px-3" onClick={() => navigate({ view: 'home' })} aria-label={lang === 'en' ? 'Home' : 'Inicio'} title={lang === 'en' ? 'Home' : 'Inicio'}>
               <Home className="h-4 w-4 sm:mr-1.5" />
               <span className="hidden sm:inline">{lang === 'en' ? 'Home' : 'Inicio'}</span>
             </Button>
-            <Button variant="ghost" size="sm" className="px-2.5 sm:px-3" onClick={() => navigate({ view: 'list' })} aria-label={lang === 'en' ? 'Businesses' : 'Negocios'} title={lang === 'en' ? 'Businesses' : 'Negocios'}>
+            <Button type="button" variant="ghost" size="sm" className="px-2.5 sm:px-3" onClick={() => navigate({ view: 'list' })} aria-label={lang === 'en' ? 'Businesses' : 'Negocios'} title={lang === 'en' ? 'Businesses' : 'Negocios'}>
               <Search className="h-4 w-4 sm:mr-1.5" />
               <span className="hidden sm:inline">{lang === 'en' ? 'Businesses' : 'Negocios'}</span>
             </Button>
@@ -107,10 +107,12 @@ function AppShell() {
             </Button>
             <ThemeToggle />
             <Button
+              type="button"
               variant="outline"
               size="sm"
               className="border-emerald-600 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
               onClick={() => navigate({ view: 'join' })}
+              aria-label={t('publishCta')}
             >
               <PlusCircle className="h-4 w-4 sm:mr-1.5" />
               <span className="hidden sm:inline">{t('publishCta')}</span>
@@ -121,53 +123,50 @@ function AppShell() {
 
       {/* Contenido */}
       <main className="flex-1">
-        {error && route.view !== 'owner' && route.view !== 'dev' ? (
-          <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-            <p className="text-muted-foreground">{lang === 'en' ? 'Could not load data.' : 'No se pudieron cargar los datos.'}</p>
-            <Button variant="outline" onClick={() => void load()}>{lang === 'en' ? 'Retry' : 'Reintentar'}</Button>
-          </div>
-        ) : route.view === 'home' || route.view === 'list' || route.view === 'business' ? (
-          !data ? (
-            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10">
-              <Skeleton className="h-40 w-full rounded-xl" />
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <Skeleton key={i} className="h-56 w-full rounded-xl" />
-                ))}
-              </div>
-              <div className="flex items-center justify-center">
-                <Loader2 className="h-6 w-6 animate-spin text-emerald-600" />
-              </div>
-            </div>
-          ) : route.view === 'home' ? (
-            <HomeView data={data} onOpenBusiness={openBusiness} onExplore={explore} />
-          ) : route.view === 'list' ? (
-            <ListView data={data} filters={filters} setFilters={setFilters} onOpenBusiness={openBusiness} />
-          ) : (
-            (() => {
-              const biz = data.businesses.find((b) => b.slug === route.slug)
-              if (!biz) {
-                return (
-                  <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-                    <p className="text-muted-foreground">{t('noResults')}</p>
-                    <Button variant="outline" onClick={() => navigate({ view: 'list' })}>{t('allBusinesses')}</Button>
-                  </div>
-                )
-              }
-              // La key por slug fuerza a remontar la vista al cambiar de
-              // negocio: así el carrito (abierto, confirmación de envío, etc.)
-              // siempre arranca limpio en cada ficha.
-              return <BusinessView key={biz.slug} business={biz} onBack={() => navigate({ view: 'list' })} />
-            })()
-          )
-        ) : route.view === 'join' ? (
+        {route.view === 'join' ? (
+          // Publicar no depende del catálogo: se muestra aunque /api/public/data falle.
           <JoinView siteName={siteName} settings={data?.settings} />
         ) : route.view === 'owner' ? (
           <OwnerView onDataChanged={load} />
         ) : route.view === 'dev' ? (
           <DevView />
+        ) : error ? (
+          <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
+            <p className="text-muted-foreground">{lang === 'en' ? 'Could not load data.' : 'No se pudieron cargar los datos.'}</p>
+            <Button type="button" variant="outline" onClick={() => void load()}>{lang === 'en' ? 'Retry' : 'Reintentar'}</Button>
+          </div>
+        ) : !data ? (
+          <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10">
+            <Skeleton className="h-40 w-full rounded-xl" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-56 w-full rounded-xl" />
+              ))}
+            </div>
+            <div className="flex items-center justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-emerald-600" />
+            </div>
+          </div>
+        ) : route.view === 'home' ? (
+          <HomeView data={data} onOpenBusiness={openBusiness} onExplore={explore} />
+        ) : route.view === 'list' ? (
+          <ListView data={data} filters={filters} setFilters={setFilters} onOpenBusiness={openBusiness} />
         ) : (
-          null
+          (() => {
+            const biz = data.businesses.find((b) => b.slug === route.slug)
+            if (!biz) {
+              return (
+                <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
+                  <p className="text-muted-foreground">{t('noResults')}</p>
+                  <Button type="button" variant="outline" onClick={() => navigate({ view: 'list' })}>{t('allBusinesses')}</Button>
+                </div>
+              )
+            }
+            // La key por slug fuerza a remontar la vista al cambiar de
+            // negocio: así el carrito (abierto, confirmación de envío, etc.)
+            // siempre arranca limpio en cada ficha.
+            return <BusinessView key={biz.slug} business={biz} onBack={() => navigate({ view: 'list' })} />
+          })()
         )}
       </main>
 
